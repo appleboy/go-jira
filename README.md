@@ -332,6 +332,7 @@ server's `Retry-After` hint (requests are not retried automatically):
 | -------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `search`             | Run a JQL query                           | `--jql` (required), `--fields`, `--limit`                                                                                |
 | `get`                | Fetch summary + status of one issue       | `--key` (required)                                                                                                       |
+| `view`               | Full issue view (Markdown or JSON)        | `<ISSUE-KEY>` (positional), `--output` (default `text`)                                                                  |
 | `create`             | Create a Task issue                       | `--project`, `--summary` (required), `--assignee`, `--description`, `--components`, `--labels`, `--epic`, `--sprint`     |
 | `update`             | Partially update an issue's fields        | `--key` (required) + any of `--summary`, `--description`, `--assignee`, `--components`, `--labels`, `--epic`, `--sprint` |
 | `sprints`            | List sprints for a board (Agile API)      | `--board-id` (required), `--state`, `--limit`                                                                            |
@@ -381,6 +382,10 @@ go run ./cmd/go-jira search --jql "project = GAIA AND status = Open" --limit 10
 
 # Human-readable summary
 go run ./cmd/go-jira get --key GAIA-123 --output text
+
+# Full issue (fields, description, links, subtasks, comments) as Markdown;
+# add --output json for a stable structured object
+go run ./cmd/go-jira view GAIA-123
 
 # Create a Task, attaching it to an epic and a sprint
 go run ./cmd/go-jira create --project GAIA --summary "Investigate flaky test" \

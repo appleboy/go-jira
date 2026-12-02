@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- **Full issue view.** `go-jira view GAIA-123` prints one issue as Markdown:
+  core fields, description, epic/sprint, issue links, subtasks, and all
+  comments. `--output json` returns the same data as a stable structured
+  object for scripts and AI agents. Unlike the other data commands, `view`
+  defaults to text output; an explicit `--output` flag or the
+  `OUTPUT`/`INPUT_OUTPUT` env var still takes precedence. Description and
+  comment bodies are Jira wiki markup, printed verbatim. `get` is unchanged.
+
 ## v0.15.1 - 2026-09-19
 
 ### Internal

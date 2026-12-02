@@ -295,6 +295,7 @@ Composability:
 		newUpdateCmd(),
 		newDeleteCmd(),
 		newGetCmd(),
+		newViewCmd(),
 		newTransitionCmd(),
 		newSprintsCmd(),
 		newEpicsCmd(),
