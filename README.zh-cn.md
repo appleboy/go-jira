@@ -314,6 +314,7 @@ go-jira transition execute --key GAIA-123 --transition Done --resolution Fixed
 | -------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `search`             | 执行 JQL 查询                      | `--jql`（必填）、`--fields`、`--limit`                                                                                    |
 | `get`                | 获取单个 Issue 的摘要与状态        | `--key`（必填）                                                                                                           |
+| `view`               | 以 Markdown 查看完整 Issue         | `<ISSUE-KEY>`（位置参数）、`--output`（默认 `text`）                                                                      |
 | `create`             | 创建 Task 类型的 Issue             | `--project`、`--summary`（必填）、`--assignee`、`--description`、`--components`、`--labels`、`--epic`、`--sprint`         |
 | `update`             | 部分更新 Issue 字段                | `--key`（必填）以及 `--summary`、`--description`、`--assignee`、`--components`、`--labels`、`--epic`、`--sprint` 中任意项 |
 | `sprints`            | 列出看板的 Sprint（Agile API）     | `--board-id`（必填）、`--state`、`--limit`                                                                                |
@@ -361,6 +362,10 @@ go run ./cmd/go-jira search --jql "project = GAIA AND status = Open" --limit 10
 
 # 便于阅读的摘要
 go run ./cmd/go-jira get --key GAIA-123 --output text
+
+# 以 Markdown 输出完整 Issue（字段、描述、链接、子任务、评论）；
+# 加上 --output json 可获取稳定的结构化对象
+go run ./cmd/go-jira view GAIA-123
 
 # 创建 Task，并将其关联到 Epic 与 Sprint
 go run ./cmd/go-jira create --project GAIA --summary "Investigate flaky test" \
