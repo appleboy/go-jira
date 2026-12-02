@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.16.0 - 2026-12-02
 
 ### Features
 
@@ -11,6 +11,13 @@
   defaults to text output; an explicit `--output` flag or the
   `OUTPUT`/`INPUT_OUTPUT` env var still takes precedence. Description and
   comment bodies are Jira wiki markup, printed verbatim. `get` is unchanged.
+
+### Internal
+
+- Update the Go toolchain to 1.26.11 and bump `golang.org/x/oauth2`,
+  `golang.org/x/sys`, `github.com/spf13/pflag`, and `github.com/appleboy/com`.
+- Upgrade the Docker base image to Alpine 3.24 and apply package upgrades at
+  build time.
 
 ## v0.15.1 - 2026-09-19
 
