@@ -347,3 +347,41 @@ func TestSprintNames(t *testing.T) {
 		})
 	}
 }
+
+func TestBrowseURL(t *testing.T) {
+	tests := []struct {
+		name, base, want string
+	}{
+		{"plain", "https://jira.example.com", "https://jira.example.com/browse/GAIA-1"},
+		{"trailing slash", "https://jira.example.com/", "https://jira.example.com/browse/GAIA-1"},
+		{"context path", "https://example.com/jira/", "https://example.com/jira/browse/GAIA-1"},
+		{
+			"userinfo stripped",
+			"https://user:s3cret@jira.example.com",
+			"https://jira.example.com/browse/GAIA-1",
+		},
+		{
+			"query and fragment stripped",
+			"https://jira.example.com/jira?x=1#frag",
+			"https://jira.example.com/jira/browse/GAIA-1",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := browseURL(tt.base, "GAIA-1"); got != tt.want {
+				t.Errorf("browseURL(%q) = %q, want %q", tt.base, got, tt.want)
+			}
+		})
+	}
+}
+
+type failingWriter struct{}
+
+func (failingWriter) Write([]byte) (int, error) { return 0, errors.New("disk full") }
+
+func TestRenderIssueMarkdownWriteError(t *testing.T) {
+	err := renderIssueMarkdown(failingWriter{}, issueView{Key: "GAIA-1"})
+	if err == nil || !strings.Contains(err.Error(), "disk full") {
+		t.Errorf("want write error, got %v", err)
+	}
+}

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"regexp"
 	"strings"
@@ -173,9 +174,29 @@ func runView(cmd *cobra.Command, key string) error {
 	}
 
 	view := buildIssueView(issue, config)
-	return emitResult(config, view, func() {
-		renderIssueMarkdown(os.Stdout, view)
-	})
+	if config.output == outputText {
+		if err := renderIssueMarkdown(os.Stdout, view); err != nil {
+			return fmt.Errorf("writing issue %s: %w", key, err)
+		}
+		return nil
+	}
+	return emitResult(config, view, nil)
+}
+
+// browseURL builds <base-url>/browse/<key>, preserving any Jira context path
+// but dropping userinfo, query, and fragment so credentials embedded in the
+// base URL are never printed and the key always lands in the path.
+func browseURL(baseURL, key string) string {
+	u, err := url.Parse(baseURL)
+	if err != nil {
+		return ""
+	}
+	u.User = nil
+	u.RawQuery = ""
+	u.ForceQuery = false
+	u.Fragment = ""
+	u.RawFragment = ""
+	return u.JoinPath("browse", key).String()
 }
 
 // viewFields returns the fields requested from Jira: the static set plus the
@@ -192,7 +213,7 @@ func viewFields(config Config) []string {
 func buildIssueView(iss *jira.Issue, config Config) issueView {
 	v := issueView{
 		Key:        iss.Key,
-		URL:        strings.TrimRight(config.baseURL, "/") + "/browse/" + iss.Key,
+		URL:        browseURL(config.baseURL, iss.Key),
 		Summary:    issueSummary(iss),
 		Status:     issueStatusName(iss),
 		Labels:     []string{},
@@ -362,8 +383,9 @@ func sprintNames(raw any) []string {
 }
 
 // renderIssueMarkdown writes the issue as a Markdown document. Empty sections
-// are omitted, except Description, which shows a placeholder.
-func renderIssueMarkdown(w io.Writer, v issueView) {
+// are omitted, except Description, which shows a placeholder. It returns the
+// write error so a failed or truncated stdout is reported, not silently lost.
+func renderIssueMarkdown(w io.Writer, v issueView) error {
 	var b strings.Builder
 
 	fmt.Fprintf(&b, "# %s: %s\n\n", v.Key, v.Summary)
@@ -425,7 +447,8 @@ func renderIssueMarkdown(w io.Writer, v issueView) {
 		}
 	}
 
-	_, _ = io.WriteString(w, b.String())
+	_, err := io.WriteString(w, b.String())
+	return err
 }
 
 // refSuffix formats ": summary [status]" for a related issue, omitting empty parts.
