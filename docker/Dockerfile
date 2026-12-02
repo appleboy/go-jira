@@ -1,4 +1,4 @@
-FROM alpine:3.20
+FROM alpine:3.24
 
 ARG TARGETOS
 ARG TARGETARCH
@@ -15,7 +15,8 @@ LABEL org.opencontainers.image.source=https://github.com/appleboy/go-jira
 LABEL org.opencontainers.image.description="Jira API CLI"
 LABEL org.opencontainers.image.licenses=MIT
 
-RUN apk add --no-cache ca-certificates && \
+RUN apk upgrade --no-cache && \
+  apk add --no-cache ca-certificates && \
   rm -rf /var/cache/apk/* && \
   addgroup -g 1000 jira && \
   adduser -D -u 1000 -G jira jira
