@@ -11,7 +11,7 @@ require (
 	github.com/spf13/pflag v1.1.0
 	github.com/trivago/tgo v1.0.7
 	github.com/yassinebenaid/godump v0.11.1
-	github.com/zalando/go-keyring v0.2.8
+	github.com/zalando/go-keyring v0.2.9
 	golang.org/x/oauth2 v0.38.0
 )
 
